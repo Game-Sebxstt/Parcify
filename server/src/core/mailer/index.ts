@@ -1,6 +1,12 @@
 import type { LogSink } from '../logger.js';
 import type { Config } from '../config.js';
-import { createConsoleMailer, createMemoryMailer, createResendMailer, createSmtpMailer } from './drivers.js';
+import {
+  createConsoleMailer,
+  createMemoryMailer,
+  createPostalMailer,
+  createResendMailer,
+  createSmtpMailer,
+} from './drivers.js';
 import type { MailMessage, Mailer } from './types.js';
 
 export type { MailMessage, Mailer, StoredMail } from './types.js';
@@ -15,6 +21,8 @@ export function createMailer(config: Pick<Config, 'mail' | 'nodeEnv'>, logger: L
       return createSmtpMailer(mail.smtpUrl, mail.from);
     case 'resend':
       return createResendMailer(mail.resendApiKey, mail.from);
+    case 'postal':
+      return createPostalMailer(mail.postalUrl, mail.postalApiKey, mail.from);
     case 'console':
       if (config.nodeEnv === 'production') throw new Error('MAIL_DRIVER=console no se permite en producción');
       return createConsoleMailer(logger);

@@ -27,6 +27,32 @@ export function createResendMailer(apiKey: string, from: string): Mailer {
   };
 }
 
+// API HTTP de Postal: sirve donde el SMTP saliente está bloqueado (Railway Hobby).
+export function createPostalMailer(baseUrl: string, apiKey: string, from: string): Mailer {
+  const endpoint = new URL('/api/v1/send/message', baseUrl).toString();
+  return {
+    driver: 'postal',
+    async send(message) {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Server-API-Key': apiKey },
+        body: JSON.stringify({
+          from,
+          to: [message.to],
+          subject: message.subject,
+          plain_body: message.text,
+          html_body: message.html,
+        }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      const body = (await response.json().catch(() => null)) as { status?: string; data?: { code?: string } } | null;
+      if (!response.ok || body?.status !== 'success') {
+        throw new Error(`Postal rechazó el envío: ${body?.data?.code ?? `HTTP ${response.status}`}`);
+      }
+    },
+  };
+}
+
 // Solo para desarrollo: escribe el correo en el log para poder copiar el código.
 export function createConsoleMailer(logger: LogSink): Mailer {
   return {

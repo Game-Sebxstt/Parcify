@@ -89,10 +89,12 @@ const envSchema = z.object({
   COLLAB_TOKEN_SECRET: secret,
   GOOGLE_CLIENT_ID: optionalString,
   GOOGLE_CLIENT_SECRET: optionalString,
-  MAIL_DRIVER: z.preprocess(blankToUndefined, z.enum(['smtp', 'resend', 'console', 'memory']).optional()),
+  MAIL_DRIVER: z.preprocess(blankToUndefined, z.enum(['smtp', 'resend', 'postal', 'console', 'memory']).optional()),
   MAIL_FROM: optionalString,
   SMTP_URL: z.preprocess(blankToUndefined, z.url({ protocol: /^smtps?$/ }).optional()),
   RESEND_API_KEY: optionalString,
+  POSTAL_URL: z.preprocess(blankToUndefined, z.url({ protocol: /^https?$/ }).optional()),
+  POSTAL_API_KEY: optionalString,
   STORAGE_DRIVER: z.preprocess(blankToUndefined, z.enum(['s3', 'local'])),
   STORAGE_LOCAL_PATH: optionalString,
   STORAGE_URL_SECRET: optionalSecret,
@@ -124,6 +126,7 @@ type Env = z.infer<typeof envSchema>;
 export type MailConfig =
   | { driver: 'smtp'; from: string; smtpUrl: string }
   | { driver: 'resend'; from: string; resendApiKey: string }
+  | { driver: 'postal'; from: string; postalUrl: string; postalApiKey: string }
   | { driver: 'console'; from: string }
   | { driver: 'memory'; from: string };
 
@@ -289,6 +292,12 @@ function buildMail(env: Env, service: Service, isProduction: boolean, problems: 
         return null;
       }
       return { driver: 'resend', from, resendApiKey: env.RESEND_API_KEY };
+    case 'postal':
+      if (!env.POSTAL_URL || !env.POSTAL_API_KEY) {
+        problems.push('POSTAL_URL y POSTAL_API_KEY: son obligatorias con MAIL_DRIVER=postal');
+        return null;
+      }
+      return { driver: 'postal', from, postalUrl: env.POSTAL_URL, postalApiKey: env.POSTAL_API_KEY };
   }
 }
 

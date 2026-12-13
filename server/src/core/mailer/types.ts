@@ -6,7 +6,7 @@ export interface MailMessage {
 }
 
 export interface Mailer {
-  readonly driver: 'smtp' | 'resend' | 'console' | 'memory';
+  readonly driver: 'smtp' | 'resend' | 'postal' | 'console' | 'memory';
   send(message: MailMessage): Promise<void>;
   close?(): Promise<void>;
 }

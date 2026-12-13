@@ -340,7 +340,9 @@ Después, en el navegador:
 
 El correo es obligatorio: sin él no llegan los códigos de verificación, la recuperación de contraseña ni las invitaciones. Solo lo envía `api`.
 
-Resend (recomendado; el único que funciona en Railway Free, Trial y Hobby, porque va por HTTPS):
+Resend o Postal (los que funcionan en Railway Free, Trial y Hobby, porque van por HTTPS).
+
+Resend:
 
 1. En Resend, añade y verifica tu dominio (crea en tu DNS los registros SPF y DKIM que te indique).
 2. Crea una API key con permiso de envío.
@@ -351,6 +353,15 @@ Resend (recomendado; el único que funciona en Railway Free, Trial y Hobby, porq
    RESEND_API_KEY=re_...
    MAIL_FROM=Parcify <no-reply@midominio.com>
    ```
+
+Postal (servidor propio; usa su API HTTP con una clave de servidor):
+
+```
+MAIL_DRIVER=postal
+POSTAL_URL=https://postal.midominio.com
+POSTAL_API_KEY=<clave de servidor>
+MAIL_FROM=Parcify <no-reply@midominio.com>
+```
 
 SMTP (solo en Railway Pro o superior):
 
